@@ -6,7 +6,7 @@
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Layout/SBorder.h"
-#include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SGridPanel.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -25,54 +25,38 @@ void SPlaneToPBRPanel::Construct(const FArguments& InArgs)
 			.AutoHeight()
 			.Padding(0.0f, 0.0f, 0.0f, 8.0f)
 			[
-				// Row 1: Image Path Label, Text Box, and Browse Button
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot()
-				.AutoWidth()
+				SNew(SGridPanel)
+				.FillColumn(1, 1.0f)
+				+ SGridPanel::Slot(0, 0)
+				.Padding(0.0f, 0.0f, 8.0f, 8.0f)
 				.VAlign(VAlign_Center)
 				[
-					SNew(SBox)
-					.WidthOverride(72.0f)
-					[
-						SNew(STextBlock)
-						.Text(LOCTEXT("ImageLabel", "Image:"))
-					]
+					SNew(STextBlock)
+					.Text(LOCTEXT("ImageLabel", "Image:"))
 				]
-				+ SHorizontalBox::Slot()
-				.FillWidth(1.0f)
+				+ SGridPanel::Slot(1, 0)
+				.Padding(0.0f, 0.0f, 0.0f, 8.0f)
 				[
 					SAssignNew(ImagePathTextBox, SEditableTextBox)
 					.Text(FText::FromString(WorkflowState.ImagePath))
 					.OnTextChanged(this, &SPlaneToPBRPanel::OnImagePathChanged)
 				]
-				+ SHorizontalBox::Slot()
-				.AutoWidth()
-				.Padding(4.0f, 0.0f, 0.0f, 0.0f)
+				+ SGridPanel::Slot(2, 0)
+				.Padding(4.0f, 0.0f, 0.0f, 8.0f)
 				[
 					SNew(SButton)
 					.Text(LOCTEXT("BrowseImageButton", "..."))
 					.OnClicked(this, &SPlaneToPBRPanel::BrowseForImage)
 				]
-			]
-			+ SVerticalBox::Slot()
-			.AutoHeight()
-			.Padding(0.0f, 0.0f, 0.0f, 8.0f)
-			[
-				// Row 2: Material Mask Prompt
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot()
-				.AutoWidth()
+				+ SGridPanel::Slot(0, 1)
+				.Padding(0.0f, 0.0f, 8.0f, 0.0f)
 				.VAlign(VAlign_Center)
 				[
-					SNew(SBox)
-					.WidthOverride(72.0f)
-					[
-						SNew(STextBlock)
-						.Text(LOCTEXT("MaterialMaskPromptLabel", "Material Mask Prompt"))
-					]
+					SNew(STextBlock)
+					.Text(LOCTEXT("MaterialMaskPromptLabel", "Material Mask Prompt"))
 				]
-				+ SHorizontalBox::Slot()
-				.FillWidth(1.0f)
+				+ SGridPanel::Slot(1, 1)
+				.ColumnSpan(2)
 				[
 					SNew(SEditableTextBox)
 					.Text(FText::FromString(WorkflowState.HFPrompt))
@@ -83,19 +67,14 @@ void SPlaneToPBRPanel::Construct(const FArguments& InArgs)
 			.AutoHeight()
 			.HAlign(HAlign_Center)
 			[
-				// Row 3: Generate Button
-				SNew(SBox)
-				.WidthOverride(440.0f)
-				[
-					SAssignNew(GenerateButton, SButton)
-					.HAlign(HAlign_Center)
-					.Text(LOCTEXT("GeneratePBRPlaneButton", "Generate PBR Plane"))
-					.IsEnabled_Lambda([this]()
-					{
-						return CanGeneratePBRPlane();
-					})
-					.OnClicked(this, &SPlaneToPBRPanel::GeneratePBRPlane)
-				]
+				SAssignNew(GenerateButton, SButton)
+				.ContentPadding(FMargin(16.0f, 4.0f))
+				.Text(LOCTEXT("GeneratePBRPlaneButton", "Generate PBR Plane"))
+				.IsEnabled_Lambda([this]()
+				{
+					return CanGeneratePBRPlane();
+				})
+				.OnClicked(this, &SPlaneToPBRPanel::GeneratePBRPlane)
 			]
 			+ SVerticalBox::Slot()
 			.AutoHeight()
@@ -103,6 +82,7 @@ void SPlaneToPBRPanel::Construct(const FArguments& InArgs)
 			[
 				// Row 4: Status feedback message
 				SAssignNew(StatusTextBlock, STextBlock)
+				.AutoWrapText(true)
 				.Text(LOCTEXT("InitialStatusText", "Select a source image to enable generation."))
 			]
 		]

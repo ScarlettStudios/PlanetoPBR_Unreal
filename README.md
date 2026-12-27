@@ -188,7 +188,7 @@ PlaneToPBR uses a managed Hugging Face Space. The endpoint is fixed by product d
 The plugin calls:
 
 ```text
-https://ascarlettvfx-testpbr2026.hf.space
+https://scarlettstudios-facademaker-inference.hf.space
 ```
 
 When generation starts, the plugin uploads the selected source image and the optional prompt text to that managed Space. Do not use private or sensitive source images unless you are comfortable sending them to the PlaneToPBR generation service.

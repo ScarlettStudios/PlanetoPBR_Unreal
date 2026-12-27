@@ -15,7 +15,7 @@
 namespace PlaneToPBRHuggingFace
 {
 	/** Base URL for the target Hugging Face Gradio Space hosting the PlaneToPBR generation backend. */
-	const FString SpaceBaseUrl = TEXT("https://ascarlettvfx-testpbr2026.hf.space");
+	const FString SpaceBaseUrl = TEXT("https://scarlettstudios-facademaker-inference.hf.space");
 
 	/** Maximum allowed duration in seconds for server-side generation before timing out. */
 	const float GenerationTimeoutSeconds = 300.0f;
