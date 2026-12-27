@@ -20,14 +20,19 @@ PlaneToPBRMCPTests::FWorkflowRunner PlaneToPBRMCPTests::WorkflowRunner;
 
 namespace
 {
-	using FPendingResult = TSharedRef<TStrongObjectPtr<UToolCallAsyncResultString>>;
-	TArray<TWeakObjectPtr<UToolCallAsyncResultString>> PendingResults;
+#if UE_VERSION_OLDER_THAN(5, 9, 0)
+	using FToolResult = UToolCallAsyncResultString;
+#else
+	using FToolResult = UAsyncFunctionResultString;
+#endif
+	using FPendingResult = TSharedRef<TStrongObjectPtr<FToolResult>>;
+	TArray<TWeakObjectPtr<FToolResult>> PendingResults;
 
 	FPendingResult NewResult()
 	{
 		check(IsInGameThread());
 		PendingResults.RemoveAll([](const auto& Result) { return !Result.IsValid() || Result->bIsComplete; });
-		FPendingResult Result = MakeShared<TStrongObjectPtr<UToolCallAsyncResultString>>(NewObject<UToolCallAsyncResultString>());
+		FPendingResult Result = MakeShared<TStrongObjectPtr<FToolResult>>(NewObject<FToolResult>());
 		PendingResults.Add(Result->Get());
 		return Result;
 	}
@@ -122,7 +127,7 @@ void UPlaneToPBRToolset::CancelPendingOperations()
 	PendingResults.Reset();
 }
 
-UToolCallAsyncResultString* UPlaneToPBRToolset::GeneratePBRPlaneFromImage(
+FToolResult* UPlaneToPBRToolset::GeneratePBRPlaneFromImage(
 	const FString& ImagePath, const FString& Prompt, float PlaneWidthCm, int32 Subdivisions, float DisplacementStrengthCm)
 {
 	FPendingResult Result = NewResult();
@@ -170,7 +175,7 @@ UToolCallAsyncResultString* UPlaneToPBRToolset::GeneratePBRPlaneFromImage(
 	return Result->Get();
 }
 
-UToolCallAsyncResultString* UPlaneToPBRToolset::GeneratePBRTextures(const FString& ImagePath, const FString& Prompt)
+FToolResult* UPlaneToPBRToolset::GeneratePBRTextures(const FString& ImagePath, const FString& Prompt)
 {
 	FPendingResult Result = NewResult();
 	if (ValidateImage(Result, ImagePath))
@@ -198,7 +203,7 @@ UToolCallAsyncResultString* UPlaneToPBRToolset::GeneratePBRTextures(const FStrin
 	return Result->Get();
 }
 
-UToolCallAsyncResultString* UPlaneToPBRToolset::ImportPBRTextures(
+FToolResult* UPlaneToPBRToolset::ImportPBRTextures(
 	const FString& SourceImagePath, const TMap<FString, FString>& DownloadedTexturePaths)
 {
 	FPendingResult Result = NewResult();
@@ -238,7 +243,7 @@ UToolCallAsyncResultString* UPlaneToPBRToolset::ImportPBRTextures(
 	return Result->Get();
 }
 
-UToolCallAsyncResultString* UPlaneToPBRToolset::CreatePBRMaterial(
+FToolResult* UPlaneToPBRToolset::CreatePBRMaterial(
 	const FString& ContentPath, const TMap<FString, FString>& TextureAssetPaths)
 {
 	FPendingResult Result = NewResult();
@@ -277,7 +282,7 @@ UToolCallAsyncResultString* UPlaneToPBRToolset::CreatePBRMaterial(
 	return Result->Get();
 }
 
-UToolCallAsyncResultString* UPlaneToPBRToolset::CreateDisplacedMesh(
+FToolResult* UPlaneToPBRToolset::CreateDisplacedMesh(
 	const FString& ContentPath, const FString& MaterialAssetPath, const FString& DepthImagePath,
 	float PlaneWidthCm, int32 Subdivisions, float DisplacementStrengthCm)
 {

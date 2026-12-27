@@ -9,6 +9,10 @@ public class PlaneToPBRMCP : ModuleRules
 		{
 			"Core", "CoreUObject", "Engine", "ToolsetRegistry"
 		});
+		if (Target.Version.MajorVersion > 5 || (Target.Version.MajorVersion == 5 && Target.Version.MinorVersion >= 9))
+		{
+			PublicDependencyModuleNames.Add("AsyncFunctionResult");
+		}
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
 			"PlaneToPBR", "PlaneToPBREditor", "UnrealEd", "Json", "JsonUtilities",

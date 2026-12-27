@@ -22,7 +22,7 @@ $project = Join-Path $hostRoot "SmokeHost.uproject"
 	Plugins = @(@{ Name = "PlaneToPBR"; Enabled = $true }, @{ Name = "PythonScriptPlugin"; Enabled = $true })
 } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $project -Encoding UTF8
 $env:PLANETOPBR_SMOKE_VARIANT = $Variant
-$python = Join-Path $PSScriptRoot "SmokePlaneToPBRPackage.py"
+$python = (Join-Path $PSScriptRoot "SmokePlaneToPBRPackage.py").Replace('\', '/')
 & (Join-Path $engine "Binaries/Win64/UnrealEditor-Cmd.exe") $project "-ExecutePythonScript=$python" -unattended -nop4 -nosplash -nullrhi -stdout -FullStdOutLogOutput
 if ($LASTEXITCODE -ne 0) { throw "Packaged plugin smoke editor exited with $LASTEXITCODE." }
 $marker = Join-Path $hostRoot "Saved/PlaneToPBRSmokePassed.txt"

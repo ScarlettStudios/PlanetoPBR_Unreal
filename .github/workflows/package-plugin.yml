@@ -11,7 +11,7 @@ on:
         required: true
         default: Win64
       ue-engine-dir:
-        description: Shared UE 5.8 engine directory for both plugin variants on the runner.
+        description: Engine directory for both plugin variants on the runner (UE 5.8.3 or later).
         required: true
         default: C:\Program Files\Epic Games\UE_5.8
       publish-release:
@@ -106,11 +106,17 @@ jobs:
           path: Artifacts
 
       - name: Validate both release attachments
+        id: attachments
         shell: pwsh
         run: |
           . ./Build/PlaneToPBRVariants.ps1
-          Assert-PlaneToPBRArchive -ZipPath "$PWD/Artifacts/PlaneToPBR.zip" -Variant Standard
-          Assert-PlaneToPBRArchive -ZipPath "$PWD/Artifacts/PlaneToPBRMCP.zip" -Variant MCP
+          $standard = Assert-PlaneToPBRArchive -ZipPath "$PWD/Artifacts/PlaneToPBR.zip" -Variant Standard -PassThru
+          $mcp = Assert-PlaneToPBRArchive -ZipPath "$PWD/Artifacts/PlaneToPBRMCP.zip" -Variant MCP -PassThru
+          if (-not $standard.EngineVersion -or $standard.EngineVersion -ne $mcp.EngineVersion) {
+            throw "Both release ZIPs must declare the same Unreal Engine version."
+          }
+          $engineVersion = [version]$standard.EngineVersion
+          "engine-version=$($engineVersion.ToString(2))" >> $env:GITHUB_OUTPUT
 
       - name: Resolve release settings
         id: release
@@ -140,14 +146,15 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          PLANE_TO_PBR_ENGINE_VERSION: ${{ steps.attachments.outputs.engine-version }}
         run: |
           $tagName = "${{ steps.release.outputs.tag-name }}"
           $notes = @"
           PlaneToPBR standard and MCP distributions.
 
           ### Download one variant
-          - PlaneToPBR.zip: standard editor plugin, built for UE 5.8; no MCP dependencies.
-          - PlaneToPBRMCP.zip: independently installable superset with the same editor UI plus MCP tools, built with the same UE 5.8 engine; requires its ModelContextProtocol and ToolsetRegistry engine plugins.
+          - PlaneToPBR.zip is the standard editor plugin.
+          - PlaneToPBRMCP.zip adds MCP tools to the same editor UI and requires UE 5.8.3 or later with the ModelContextProtocol and ToolsetRegistry engine plugins.
           Each ZIP contains PlaneToPBR/PlaneToPBR.uplugin. Copy that folder into your project's Plugins directory. To switch variants, close the editor and replace the existing PlaneToPBR folder completely. Do not install both variants or another engine-level copy together.
 
           ### Includes
@@ -160,6 +167,7 @@ jobs:
 
           ### Validation
           - Packaged by GitHub Actions from commit $env:GITHUB_SHA
+          - Packaged for Unreal Engine $env:PLANE_TO_PBR_ENGINE_VERSION
           - Built for target platforms: $env:PLUGIN_TARGET_PLATFORMS
           - Both isolated builds, automation tests, archive inspections, and clean-host smoke checks must pass before publication.
           "@

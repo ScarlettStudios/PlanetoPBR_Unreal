@@ -1,3 +1,4 @@
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,13 @@ def verify_package(_delta):
         expected = {"PlaneToPBR", "PlaneToPBREditor"}
         if variant == "MCP":
             expected.add("PlaneToPBRMCP")
+        get_module_handle = ctypes.windll.kernel32.GetModuleHandleW
+        get_module_handle.argtypes = [ctypes.c_wchar_p]
+        get_module_handle.restype = ctypes.c_void_p
+        for module in sorted(expected):
+            dll_name = f"UnrealEditor-{module}.dll"
+            assert get_module_handle(dll_name), f"{dll_name} is not loaded"
+        if variant == "MCP":
             assert unreal.ToolsetRegistry.is_toolset_class_registered(unreal.PlaneToPBRToolset)
             schema = unreal.ToolsetRegistry.get_toolset_json_schema(unreal.PlaneToPBRToolset)
             for name in ("GeneratePBRPlaneFromImage", "GeneratePBRTextures", "ImportPBRTextures", "CreatePBRMaterial", "CreateDisplacedMesh"):

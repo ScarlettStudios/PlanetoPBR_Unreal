@@ -37,14 +37,14 @@ Generated maps:
 
 PlaneToPBR is packaged and tested for Win64 in two alternative distributions:
 
-- `PlaneToPBR.zip` is the standard plugin with the existing editor UI, built for Unreal Engine 5.8 without MCP dependencies.
-- `PlaneToPBRMCP.zip` is a standalone MCP superset with the same editor UI plus MCP tools, built with the same Unreal Engine 5.8 installation. It requires the engine's `ModelContextProtocol` and `ToolsetRegistry` plugins.
+- `PlaneToPBR.zip` is the standard editor plugin. Building it requires Unreal Engine 5.8 or later.
+- `PlaneToPBRMCP.zip` includes the editor UI and MCP tools. It requires Unreal Engine **5.8.3 or later** with the engine's `ModelContextProtocol` and `ToolsetRegistry` plugins.
 
 Both archives contain the same plugin identity and folder name, `PlaneToPBR`. Install only one variant at a time. To switch variants, close Unreal Editor, remove or replace the existing `Plugins/PlaneToPBR` folder, and then install the other archive; do not install both or retain another engine-level copy.
 
 Watch the How-to Video Here: https://youtu.be/Cuf8gHKDcQE?si=qsAuYUTM80tlW7VT
 
-This branch targets Unreal Engine 5.8 on Win64 for both distributions. The previously released UE 5.7 package remains available in its existing release; new local builds use the artifact paths below and overwrite any previous packages at those paths.
+Both distributions target Win64. Install a ZIP built for your Unreal Engine version and rebuild the plugin when moving to a new engine release. The UE 5.7 package is available in its original release. Local builds overwrite previous packages at the same artifact paths.
 
 ### Install From GitHub Release
 
@@ -134,7 +134,7 @@ The registered toolset is `PlaneToPBRMCP.PlaneToPBRToolset`. Its tools can gener
 
 ### Prerequisites
 
-- Unreal Engine 5.8 with the Unreal MCP plugin available and enabled. In the Plugins window it may be listed as **Unreal MCP**; its plugin identifier is `ModelContextProtocol`.
+- Unreal Engine 5.8.3 or later with **Unreal MCP** (`ModelContextProtocol`) and **Toolset Registry** available and enabled.
 - The PlaneToPBR MCP variant installed in your project. It includes both the PlaneToPBR editor UI and the MCP module, and requires Unreal's `ModelContextProtocol` and `ToolsetRegistry` plugins.
 - An MCP-compatible client. The steps below use OpenAI Codex CLI.
 - Unreal Editor open with the project loaded whenever you want Codex to call PlaneToPBR tools.
@@ -244,7 +244,7 @@ Artifacts/PlaneToPBRMCP.zip
 
 ### Local Windows Packaging
 
-Set one UE 5.8 installation for both variants, then test and package each in its isolated output tree:
+Set `UE_ENGINE_DIR` to an Unreal Engine 5.8.3 or newer installation, then test and package each variant in its own output tree:
 
 ```powershell
 $env:UE_ENGINE_DIR = "C:\Program Files\Epic Games\UE_5.8"
@@ -258,7 +258,7 @@ $env:PLUGIN_TARGET_PLATFORMS = "Win64"
 .\Build\SmokePlaneToPBRPackage.ps1 -Variant MCP
 ```
 
-GitHub Actions uses the same `ue-engine-dir` input (or `UE_ENGINE_DIR` repository variable) for both matrix entries, defaulting to `C:\Program Files\Epic Games\UE_5.8`. Separate standard/MCP engine settings are no longer used. Both variants reject engines outside UE 5.8; only MCP checks for the MCP engine plugins.
+GitHub Actions uses `ue-engine-dir` or the `UE_ENGINE_DIR` repository variable for both variants. It defaults to `C:\Program Files\Epic Games\UE_5.8`. To validate a new Unreal Engine release, point the workflow at that installation and run it without publishing. The workflow builds, runs automation tests, and loads each ZIP in a clean project before publication.
 
 ### Docker Packaging
 

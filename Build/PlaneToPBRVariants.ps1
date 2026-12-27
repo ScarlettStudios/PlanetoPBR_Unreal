@@ -8,10 +8,12 @@ function Get-PlaneToPBRModules {
 function Assert-PlaneToPBREngine {
 	param([string]$EngineDir, [string]$Variant)
 	$versionFile = Join-Path $EngineDir "Build/Build.version"
-	if (-not (Test-Path -LiteralPath $versionFile)) { throw "Both plugin variants require an installed UE 5.8 engine with Build.version." }
-	$version = Get-Content -Raw -LiteralPath $versionFile | ConvertFrom-Json
-	if ($version.MajorVersion -ne 5 -or $version.MinorVersion -ne 8) {
-		throw "Both plugin variants require UE 5.8; this installation is $($version.MajorVersion).$($version.MinorVersion)."
+	if (-not (Test-Path -LiteralPath $versionFile -PathType Leaf)) { throw "An installed Unreal Engine with Build.version is required." }
+	$build = Get-Content -Raw -LiteralPath $versionFile | ConvertFrom-Json
+	$version = [version]"$($build.MajorVersion).$($build.MinorVersion).$($build.PatchVersion)"
+	$minimum = if ($Variant -eq "MCP") { [version]"5.8.3" } else { [version]"5.8.0" }
+	if ($version -lt $minimum) {
+		throw "$Variant requires UE $minimum or later; this installation is $version."
 	}
 	if ($Variant -ne "MCP") { return }
 	foreach ($name in @("ModelContextProtocol", "ToolsetRegistry")) {
@@ -144,7 +146,7 @@ function Assert-PlaneToPBRVariant {
 }
 
 function Assert-PlaneToPBRArchive {
-	param([string]$ZipPath, [string]$Variant, [switch]$IncludeTests, [switch]$IncludeDebugSymbols)
+	param([string]$ZipPath, [string]$Variant, [switch]$IncludeTests, [switch]$IncludeDebugSymbols, [switch]$PassThru)
 	Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 	$archive = [IO.Compression.ZipFile]::OpenRead($ZipPath)
 	try {
@@ -159,5 +161,6 @@ function Assert-PlaneToPBRArchive {
 			if (-not $IncludeTests -and $entry.FullName -match '/Tests/|Tests\.') { throw "Automation test files in release ZIP." }
 			if (-not $IncludeDebugSymbols -and $entry.FullName -like '*.pdb') { throw "Debug symbols in release ZIP." }
 		}
+		if ($PassThru) { return $descriptor }
 	} finally { $archive.Dispose() }
 }
